@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Devoir Bootstrap</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+:root{
+  --bg:#F3F7F6; --card:#FFFFFF; --fg:#10272F; --muted:#51676E; --line:#D5E1DE;
+  --head:#0E3443; --accent:#B5262B; --ok:#1E7F5C; --okbg:#E3F4EC; --bad:#B5262B; --badbg:#FBE9E9; --amber:#F9C74F; --codebg:#E8F0EE;
+  --sans:'Inter',system-ui,-apple-system,'Segoe UI',Arial,sans-serif; --mono:'JetBrains Mono','Courier New',monospace;
+}
+@media (prefers-color-scheme:dark){:root{--bg:#0B1A20;--card:#122830;--fg:#E6F0EE;--muted:#9DB3B8;--line:#24424C;--head:#0A2530;--ok:#5FD3A3;--okbg:#12362B;--bad:#FF8A8D;--badbg:#3A1A1D;--codebg:#1B3640}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+#timer{position:sticky;top:0;z-index:20;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 16px;background:var(--head);color:#fff;font-weight:600;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+#timer strong{font:700 1.5rem/1 var(--mono);font-variant-numeric:tabular-nums}
+#timer.warn{background:#8A5A00}
+#timer.red{background:var(--accent);animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.8}}
+@media(prefers-reduced-motion:reduce){#timer.red{animation:none}}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 var(--sans)}
+header{background:var(--head);color:#fff;padding:32px 16px}
+.wrap{max-width:780px;margin:0 auto}
+header small{color:var(--amber);font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+h1{margin:6px 0 8px;font-size:clamp(1.7rem,5vw,2.4rem);line-height:1.15;text-wrap:balance}
+header p{margin:0;color:#CFE3E0;max-width:60ch}
+main{padding:24px 16px 64px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px;margin-bottom:16px}
+.id{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.id label{display:block;font-weight:600;font-size:.9rem;margin-bottom:4px}
+.id .full{grid-column:1/-1}
+input[type=text],input[type=email]{width:100%;padding:10px 12px;font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:6px}
+input:focus-visible,button:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.q h2{font-size:1.05rem;margin:0 0 4px;line-height:1.4}
+.q .n{display:inline-block;min-width:2.1em;color:var(--accent);font-weight:700}
+.hint{font-size:.82rem;color:var(--muted);margin:0 0 10px;padding-left:2.1em}
+.opts{display:grid;gap:8px;margin:0;padding:0;border:0}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:8px;cursor:pointer}
+.opt:hover{border-color:var(--head)}
+.opt input{margin-top:.35em;width:18px;height:18px;flex:none;accent-color:var(--head)}
+code{font-family:var(--mono);font-size:.88em;background:var(--codebg);padding:1px 6px;border-radius:4px;overflow-wrap:anywhere}
+.opt.right{background:var(--okbg);border-color:var(--ok)}
+.opt.wrong{background:var(--badbg);border-color:var(--bad)}
+.opt.missed{border-style:dashed;border-color:var(--ok)}
+.exp{margin:10px 0 0;font-size:.9rem;color:var(--muted)}
+.tag{display:inline-block;font-size:.75rem;font-weight:700;border-radius:99px;padding:2px 10px;margin-left:8px}
+.tag.ok{background:var(--okbg);color:var(--ok)} .tag.ko{background:var(--badbg);color:var(--bad)}
+.actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+button,.btn{font:inherit;font-weight:700;border:0;border-radius:8px;padding:12px 22px;background:var(--accent);color:#fff;cursor:pointer;text-decoration:none;display:inline-block}
+button[disabled]{opacity:.5;cursor:not-allowed}
+.btn.alt{background:var(--head);color:#fff}
+.err{color:var(--bad);font-weight:600;margin:0}
+.score{font-size:3rem;font-weight:700;line-height:1}
+.score span{font-size:1.2rem;color:var(--muted);font-weight:600}
+.status{margin:12px 0 0;font-weight:600}
+.mail{margin-top:14px;font-size:.92rem;color:var(--muted)}
+@media(max-width:560px){.id{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="timer" hidden role="timer"><span>Temps restant</span><strong id="tm">--:--</strong></div>
+<header><div class="wrap">
+  <small>Formation HTML, CSS, Bootstrap · Module 3</small>
+  <h1>Devoir de contrôle : Bootstrap 5</h1>
+  <p>20 questions à cocher. Certaines ont une seule bonne réponse, d'autres plusieurs : lis bien la consigne sous chaque question. Une question compte 1 point si tu coches toutes les bonnes réponses et aucune mauvaise.</p>
+</div></header>
+
+<main><div class="wrap">
+<form id="f" novalidate>
+  <section class="card id" aria-label="Identité">
+    <div><label for="prenom">Prénom</label><input type="text" id="prenom" autocomplete="given-name"></div>
+    <div><label for="nom">Nom</label><input type="text" id="nom" autocomplete="family-name"></div>
+    <div class="full"><label for="mail">Ton adresse e-mail</label><input type="email" id="mail" autocomplete="email"></div>
+  </section>
+  <section class="card" id="startbox">
+    <p style="margin:0 0 12px">Durée du devoir : <strong id="dur"></strong>. Le chrono démarre quand tu cliques sur « Commencer ». Quand le temps est écoulé, tes réponses sont envoyées automatiquement.</p>
+    <p id="err0" class="err" role="alert" hidden></p>
+    <div class="actions"><button type="button" id="start">Commencer le devoir</button></div>
+  </section>
+  <div id="qs" hidden></div>
+  <section class="card" id="end" hidden>
+    <p id="err" class="err" role="alert" hidden></p>
+    <div class="actions"><button type="submit" id="go">Terminer et envoyer mon résultat</button></div>
+  </section>
+</form>
+<section class="card" id="res" hidden aria-live="polite">
+  <div class="score" id="sc"></div>
+  <p class="status" id="st"></p>
+  <div class="actions mail" id="mailbox"></div>
+</section>
+</div></main>
+
+<script>
+/* ===== RÉGLAGES DU PROFESSEUR ===== */
+const CONFIG = {
+  teacherEmail: "thiernoabdoulayediakite624@gmail.com",            // ← ton adresse e-mail (ex. "prof@exemple.com"). Les résultats arrivent dans ta boîte.
+  web3formsKey: "46068dd8-bced-4bb2-8770-79094361a677",            // ← clé d'accès Web3Forms (reçue par e-mail sur web3forms.com). Si elle est remplie, elle est utilisée à la place de FormSubmit.
+  oneAttempt: true,            // true : un seul envoi par appareil (un étudiant ne peut pas refaire le devoir). Pour tes tests, ouvre le lien avec ?reset à la fin.
+  durationMinutes: 15,         // ← durée du devoir en minutes. À la fin du temps, les réponses sont envoyées automatiquement.
+  subject: "Devoir Bootstrap",
+  showCorrection: true,        // true : l'étudiant voit la correction après envoi
+  shuffleOptions: true         // true : l'ordre des propositions change pour chaque étudiant
+};
+/* ===== QUESTIONS : [énoncé, [[proposition, vrai?], ...], explication] ===== */
+const Q = [
+ ["Qu'est-ce que Bootstrap ?",[["Un framework CSS et JavaScript pour créer des sites responsives",1],["Un langage de programmation",0],["Une base de données",0],["Un éditeur de code",0]],"Bootstrap fournit des classes CSS prêtes à l'emploi et quelques composants JavaScript (menu burger, carrousel...)."],
+ ["Comment ajoute-t-on Bootstrap à une page avec un CDN ?",[["Avec une balise `<link>` vers le CSS de Bootstrap dans `<head>`",1],["Avec `import bootstrap` en haut de la page HTML",0],["Avec `@bootstrap;` dans le fichier CSS",0],["Il n'y a rien à ajouter : Bootstrap fonctionne seul",0]],"Le lien CSS se place dans `<head>`. Le script JavaScript se place avant `</body>`."],
+ ["Quel fichier faut-il charger pour que le menu burger de la navbar fonctionne ?",[["`bootstrap.bundle.min.js`",1],["`bootstrap.min.css` seul",0],["`jquery.js`",0],["`bootstrap.php`",0]],"Le CSS ne suffit pas : le menu burger a besoin du JavaScript. Bootstrap 5 n'a plus besoin de jQuery."],
+ ["Quelle balise est indispensable pour que le site s'adapte aux téléphones ?",[["`<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">`",1],["`<meta name=\"responsive\" content=\"true\">`",0],["`<meta charset=\"UTF-8\">`",0],["`<meta name=\"mobile\" content=\"auto\">`",0]],"Sans la balise viewport, le téléphone affiche la page comme sur un grand écran, en miniature."],
+ ["Quelle classe crée un conteneur centré dont la largeur change selon la taille de l'écran ?",[["`container`",1],["`wrapper`",0],["`box`",0],["`page`",0]],"`container` a une largeur maximale qui augmente avec les breakpoints (sm, md, lg...)."],
+ ["Que fait la classe `container-fluid` ?",[["Elle occupe toute la largeur de l'écran",1],["Elle limite la largeur à 500px",0],["Elle rend le contenu transparent",0],["Elle centre le texte",0]],"`fluid` veut dire fluide : la largeur est de 100 % à tous les formats d'écran."],
+ ["Sur combien de colonnes la grille de Bootstrap est-elle découpée ?",[["12",1],["10",0],["16",0],["24",0]],"Une ligne (`row`) se découpe en 12 colonnes : `col-6` occupe la moitié, `col-4` un tiers."],
+ ["Que produit `<div class=\"col-12 col-md-6\">` ?",[["Pleine largeur sur petit écran, moitié de la largeur à partir de `md`",1],["Moitié de la largeur sur petit écran, pleine largeur à partir de `md`",0],["Toujours la moitié de la largeur",0],["Une colonne cachée sur petit écran",0]],"Bootstrap est « mobile first » : `col-12` s'applique partout, puis `col-md-6` prend le relais à partir de `md`."],
+ ["Quelle est la bonne structure de la grille ?",[["`container`, puis `row`, puis `col`",1],["`row`, puis `container`, puis `col`",0],["`col`, puis `row`, puis `container`",0],["`container`, puis `col`, puis `row`",0]],"Les colonnes (`col`) vont dans une ligne (`row`), elle-même dans un `container`."],
+ ["À partir de quelle largeur d'écran les classes `col-md-*` s'appliquent-elles ?",[["768 px",1],["576 px",0],["992 px",0],["1200 px",0]],"Les breakpoints : `sm` 576px, `md` 768px, `lg` 992px, `xl` 1200px."],
+ ["Quelles classes d'espacement sont valides ?",[["`mt-3`",1],["`p-2`",1],["`mx-auto`",1],["`margin-3`",0],["`space-2`",0]],"`m` désigne la marge, `p` le padding, suivis du côté (`t`, `b`, `s`, `e`, `x`, `y`) et d'une taille de 0 à 5.","multi"],
+ ["Que fait la classe `py-4` ?",[["Elle ajoute un padding en haut et en bas",1],["Elle ajoute un padding à gauche et à droite",0],["Elle ajoute une marge en haut et en bas",0],["Elle ajoute un padding en haut seulement",0]],"`y` désigne l'axe vertical (haut et bas), `x` l'axe horizontal. `p` est le padding, `m` la marge."],
+ ["Quelle combinaison de classes donne un bouton bleu « principal » ?",[["`btn btn-primary`",1],["`button-blue`",0],["`btn-blue`",0],["`primary-btn`",0]],"Il faut deux classes : `btn` pour la forme et `btn-primary` pour la couleur."],
+ ["Quelles classes modifient les couleurs ?",[["`bg-dark`",1],["`text-white`",1],["`bg-success`",1],["`color-red`",0],["`background-blue`",0]],"`bg-*` colore le fond, `text-*` colore le texte. Exemples de couleurs : `primary`, `success`, `danger`, `warning`.","multi"],
+ ["Quelles classes créent une barre de navigation qui se replie en menu burger sous `md` ?",[["`navbar navbar-expand-md`",1],["`navbar navbar-collapse-md`",0],["`nav burger-md`",0],["`menu menu-expand`",0]],"`navbar-expand-md` déplie le menu à partir de `md`. En dessous, il se replie derrière le bouton burger."],
+ ["Quelle classe correspond au contenu d'une carte (`card`) ?",[["`card-body`",1],["`card-content`",0],["`card-text-block`",0],["`body-card`",0]],"Une carte est composée de `card`, puis de `card-img-top`, `card-body`, `card-title` et `card-text`."],
+ ["Quelle classe met en forme un champ de saisie `<input>` ?",[["`form-control`",1],["`input-text`",0],["`form-input`",0],["`bs-input`",0]],"`form-control` donne au champ une largeur de 100 % et un style Bootstrap."],
+ ["Quelles classes utilisent Flexbox pour aligner des éléments ?",[["`d-flex`",1],["`justify-content-center`",1],["`align-items-center`",1],["`flex-on`",0],["`center-all`",0]],"`d-flex` active Flexbox. Les deux autres classes sont les équivalents Bootstrap de `justify-content` et `align-items`.","multi"],
+ ["Que fait `d-none d-md-block` sur un élément ?",[["Il est caché sur petit écran et visible à partir de `md`",1],["Il est visible sur petit écran et caché à partir de `md`",0],["Il est toujours caché",0],["Il est visible seulement quand l'écran fait exactement 768 px",0]],"`d-none` cache l'élément. `d-md-block` l'affiche de nouveau à partir de `md`."],
+ ["Quelle classe rend une image responsive, qui ne dépasse jamais son conteneur ?",[["`img-fluid`",1],["`img-responsive`",0],["`img-resize`",0],["`image-auto`",0]],"`img-fluid` applique `max-width: 100%` et `height: auto`. `img-responsive` existait dans Bootstrap 3."]
+];
+/* ===== FIN DES RÉGLAGES ===== */
+
+const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const fmt=s=>esc(s).replace(/`([^`]+)`/g,"<code>$1</code>");
+const plain=s=>s.replace(/`/g,"");
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const $=id=>document.getElementById(id);
+
+// Prépare les questions (ordre des propositions propre à chaque étudiant)
+const items=Q.map((q,qi)=>{
+  const multi=q[1].filter(o=>o[1]).length>1;
+  const opts=(CONFIG.shuffleOptions?shuffle(q[1].map((o,i)=>i)):q[1].map((o,i)=>i));
+  return {qi,text:q[0],o:q[1],order:opts,exp:q[2],multi};
+});
+$("qs").innerHTML=items.map(it=>`
+<fieldset class="card q opts-wrap" id="q${it.qi}" style="border:1px solid var(--line)">
+  <legend class="sr" style="position:absolute;left:-9999px">Question ${it.qi+1}</legend>
+  <h2><span class="n">${it.qi+1}.</span>${fmt(it.text)}<span class="res-tag"></span></h2>
+  <p class="hint">${it.multi?"Plusieurs bonnes réponses : coche-les toutes.":"Une seule bonne réponse."}</p>
+  <div class="opts">${it.order.map(oi=>`
+    <label class="opt" data-oi="${oi}"><input type="checkbox" name="q${it.qi}" value="${oi}"><span>${fmt(it.o[oi][0])}</span></label>`).join("")}
+  </div>
+  <p class="exp" hidden>${fmt(it.exp)}</p>
+</fieldset>`).join("");
+
+const lines=[]; let sent=false,timedOut=false;
+const MIN=CONFIG.durationMinutes||30,DUR=MIN*60;
+$("dur").textContent=MIN+" minutes";
+let t0=null,tick=null;
+const LS="devoir_bootstrap_session";
+const lsSet=o=>{try{localStorage.setItem(LS,JSON.stringify(o))}catch(_){}};
+const lsGet=()=>{try{return JSON.parse(localStorage.getItem(LS)||"null")}catch(_){return null}};
+const lsDel=()=>{try{localStorage.removeItem(LS)}catch(_){}};
+const mmss=sec=>String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0");
+const answers=()=>[...document.querySelectorAll("#qs input:checked")].map(i=>i.name+":"+i.value);
+function saveState(){lsSet({prenom:$("prenom").value,nom:$("nom").value,mail:$("mail").value,t0,ans:answers()})}
+function begin(start){
+  t0=start;
+  $("startbox").hidden=true;$("qs").hidden=false;$("end").hidden=false;$("timer").hidden=false;
+  ["prenom","nom","mail"].forEach(i=>$(i).readOnly=true);
+  const upd=()=>{
+    const left=Math.max(0,DUR-Math.floor((Date.now()-t0)/1000));
+    $("tm").textContent=mmss(left);
+    $("timer").className=left<=60?"red":left<=300?"warn":"";
+    if(left<=0&&!sent){clearInterval(tick);timedOut=true;$("f").requestSubmit()}
+  };
+  upd();tick=setInterval(upd,1000);
+}
+$("start").addEventListener("click",()=>{
+  const prenom=$("prenom").value.trim(),nom=$("nom").value.trim(),mail=$("mail").value.trim();
+  const e0=$("err0");
+  if(!prenom||!nom||!/^\S+@\S+\.\S+$/.test(mail)){
+    e0.hidden=false;e0.textContent="Renseigne ton prénom, ton nom et une adresse e-mail valide pour commencer.";return;
+  }
+  e0.hidden=true;begin(Date.now());saveState();
+  $("qs").scrollIntoView({behavior:"smooth",block:"start"});
+});
+$("qs").addEventListener("change",()=>{if(!sent)saveState()});
+// Un seul envoi par appareil
+const DONE="devoir_bootstrap_done";
+const doneGet=()=>{try{return JSON.parse(localStorage.getItem(DONE)||"null")}catch(_){return null}};
+const doneSet=o=>{try{localStorage.setItem(DONE,JSON.stringify(o))}catch(_){}};
+if(/[?&]reset\b/.test(location.search)){try{localStorage.removeItem(DONE);localStorage.removeItem(LS)}catch(_){}}
+function lockPage(d){
+  ["startbox","qs","end","res"].forEach(i=>$(i).hidden=true);
+  $("timer").hidden=true;
+  document.querySelector(".id").hidden=true;
+  const c=document.createElement("section");c.className="card";
+  c.innerHTML=`<h2 style="margin:0 0 8px">Devoir déjà envoyé</h2><p style="margin:0">Le résultat de <strong>${esc((d.prenom||"")+" "+(d.nom||""))}</strong> a déjà été envoyé${d.date?" le "+esc(d.date):""}. Un seul envoi est autorisé pour ce devoir. Si tu penses qu'il y a une erreur, contacte ton professeur.</p>`;
+  $("f").appendChild(c);
+}
+const prev=CONFIG.oneAttempt?doneGet():null;
+if(prev)lockPage(prev);
+// Reprise après un rechargement de la page : le chrono continue, les cases cochées sont restaurées
+(()=>{
+  if(prev)return;
+  const st=lsGet();
+  if(!st||!st.t0||Date.now()-st.t0>=DUR*1000){lsDel();return}
+  $("prenom").value=st.prenom||"";$("nom").value=st.nom||"";$("mail").value=st.mail||"";
+  (st.ans||[]).forEach(a=>{const [n,v]=a.split(":");const el=document.querySelector(`input[name="${n}"][value="${v}"]`);if(el)el.checked=true});
+  begin(st.t0);
+})();
+$("f").addEventListener("submit",async e=>{
+  e.preventDefault();
+  if(sent)return;
+  const prenom=$("prenom").value.trim(),nom=$("nom").value.trim(),mail=$("mail").value.trim();
+  const err=$("err");
+  if(!prenom||!nom||!/^\S+@\S+\.\S+$/.test(mail)){
+    err.hidden=false;err.textContent="Renseigne ton prénom, ton nom et une adresse e-mail valide avant de terminer.";
+    $("prenom").scrollIntoView({behavior:"smooth",block:"center"});return;
+  }
+  const unanswered=items.filter(it=>!document.querySelector(`#q${it.qi} input:checked`)).length;
+  err.hidden=true;
+  let score=0;lines.length=0;
+  items.forEach(it=>{
+    const checked=[...document.querySelectorAll(`#q${it.qi} input:checked`)].map(i=>+i.value);
+    const good=it.o.map((o,i)=>o[1]?i:-1).filter(i=>i>=0);
+    const ok=checked.length===good.length&&good.every(i=>checked.includes(i));
+    if(ok)score++;
+    lines.push(`Q${it.qi+1} ${plain(it.text)}\n   Résultat : ${ok?"JUSTE":"FAUX"}\n   Coché : ${checked.length?checked.map(i=>plain(it.o[i][0])).join(" ; "):"(rien)"}\n   Bonne réponse : ${good.map(i=>plain(it.o[i][0])).join(" ; ")}\n   Explication : ${plain(it.exp)}\n`);
+    if(CONFIG.showCorrection){
+      const box=$("q"+it.qi);
+      box.querySelectorAll(".opt").forEach(l=>{
+        const oi=+l.dataset.oi,c=checked.includes(oi),g=it.o[oi][1]===1;
+        l.classList.toggle("right",c&&g);l.classList.toggle("wrong",c&&!g);l.classList.toggle("missed",!c&&g);
+      });
+      box.querySelector(".exp").hidden=false;
+      box.querySelector(".res-tag").innerHTML=`<span class="tag ${ok?"ok":"ko"}">${ok?"Juste":"À revoir"}</span>`;
+    }
+  });
+  clearInterval(tick);lsDel();
+  const used=Math.min(DUR,Math.floor((Date.now()-t0)/1000));
+  $("timer").className="";$("tm").textContent="Terminé";
+  document.querySelectorAll("#f input").forEach(i=>i.disabled=true);
+  $("go").disabled=true;
+  sent=true;
+  const total=items.length,note20=Math.round(score/total*200)/10;
+  $("res").hidden=false;
+  $("sc").innerHTML=`${score}<span> / ${total} bonnes réponses · ${note20} / 20</span>`;
+  $("res").scrollIntoView({behavior:"smooth",block:"start"});
+  const body=[`Étudiant : ${prenom} ${nom}`,`E-mail : ${mail}`,`Score : ${score}/${total} (${note20}/20)`,`Durée utilisée : ${mmss(used)} sur ${MIN} min${timedOut?" (temps écoulé, envoi automatique)":""}`,unanswered?`Questions sans réponse : ${unanswered}`:"",`Date : ${new Date().toLocaleString("fr-FR")}`,"","Détail et correction :","",...lines].filter((x,i)=>x!==""||i>4).join("\n");
+  const subject=`${CONFIG.subject} - ${nom} ${prenom} - ${note20}/20`;
+  const mailto=`mailto:${encodeURIComponent(CONFIG.teacherEmail)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  const fallback=`<a class="btn alt" href="${mailto}">Envoyer avec mon application e-mail</a>`;
+  if(!CONFIG.teacherEmail&&!CONFIG.web3formsKey){
+    $("st").textContent="Ton résultat est calculé. Envoie-le à ton professeur avec le bouton ci-dessous.";
+    $("mailbox").innerHTML=fallback;return;
+  }
+  const doSend=async()=>{
+  $("st").textContent="Envoi de ton résultat en cours…";
+  $("mailbox").innerHTML="";
+  try{
+    let r,j;
+    if(CONFIG.web3formsKey){
+      r=await fetch("https://api.web3forms.com/submit",{
+        method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},
+        body:JSON.stringify({access_key:CONFIG.web3formsKey,subject,from_name:`${prenom} ${nom}`,name:`${prenom} ${nom}`,email:mail,replyto:mail,message:body})
+      });
+      j=await r.json().catch(()=>({}));
+      if(!r.ok||!j.success)throw new Error(j.message||("Erreur "+r.status));
+      $("st").textContent="Résultat envoyé à ton professeur.";
+    }else{
+      r=await fetch("https://formsubmit.co/ajax/"+encodeURIComponent(CONFIG.teacherEmail),{
+        method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},
+        body:JSON.stringify({_subject:subject,_cc:mail,_template:"box",_captcha:"false",Étudiant:`${prenom} ${nom}`,Email:mail,Score:`${score}/${total} (${note20}/20)`,Durée:`${mmss(used)} sur ${MIN} min${timedOut?" (temps écoulé)":""}`,Correction:lines.join("\n")})
+      });
+      j=await r.json().catch(()=>({}));
+      if(!r.ok||j.success==="false"||j.success===false)throw new Error(j.message||("Erreur "+r.status));
+      $("st").textContent="Résultat envoyé à ton professeur.";
+    }
+    if(CONFIG.oneAttempt)doneSet({prenom,nom,mail,date:new Date().toLocaleString("fr-FR")});
+  }catch(er){
+    $("st").textContent="L'envoi automatique a échoué"+(er&&er.message?" ("+er.message+")":"")+". Vérifie ta connexion et clique sur « Réessayer l'envoi ». Tu peux aussi utiliser l'autre bouton.";
+    $("mailbox").innerHTML=`<button type="button" id="retry">Réessayer l'envoi</button> `+fallback;
+    $("retry").addEventListener("click",doSend);
+  }
+  };
+  doSend();
+});
+</script>
+</body>
+</html>
